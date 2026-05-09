@@ -1,33 +1,51 @@
-import EC
 from selenium import webdriver
+from webdriver_manager.chrome import ChromeDriverManager
+from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.chrome.service import Service
-from selenium.webdriver.support.wait import WebDriverWait
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 from webdriver_manager.chrome import ChromeDriverManager
 import time
 
-
-# Set up the browser
+# Step 1: Set up the browser
 driver = webdriver.Chrome(service=Service(ChromeDriverManager().install()))
 driver.get("https://www.linkedin.com/login")
 
-# Enter login credentials
+# Step 2: Log in to LinkedIn
 username = driver.find_element(By.ID, "username")
 password = driver.find_element(By.ID, "password")
-username.send_keys("your_email@example.com")
-password.send_keys("your_password")
+username.send_keys("Enter your linkedin email")  # Replace with your LinkedIn email
+password.send_keys("Enter your password here")              # Replace with your LinkedIn password
 
 # Click login button
 login_button = driver.find_element(By.XPATH, "//button[@type='submit']")
 login_button.click()
+time.sleep(3)
 
-time.sleep(3)  # Wait for the page to load
+# Step 3: Search for profiles using the correct class name for search box
 search_box = driver.find_element(By.CSS_SELECTOR, ".search-global-typeahead__input.search-global-typeahead__input--ellipsis")
 search_box.send_keys("Software Engineer")  # Replace with your search query
 search_box.send_keys(Keys.RETURN)
 time.sleep(5)
 
+# Step 4: Navigate to the "People" tab using Explicit Wait
+try:
+    # Wait for the "People" button to be clickable
+    people_tab = WebDriverWait(driver, 10).until(
+        EC.element_to_be_clickable((By.XPATH, "//button[contains(., 'People')]"))
+    )
+    people_tab.click()
+    print("Navigated to the 'People' section successfully.")
+    time.sleep(5)
+except Exception as e:
+    print(f"Error navigating to the 'People' section: {e}")
+    driver.quit()
+    exit()
+
+# Step 5: Send connection requests
 try:
     while True:  # Loop to process profiles on the current page
         # Scroll to load profiles dynamically
@@ -72,12 +90,3 @@ try:
 
 except KeyboardInterrupt:
     print("Script stopped by user.")
-
-
-
-
-
-
-
-
-
